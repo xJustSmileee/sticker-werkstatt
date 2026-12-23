@@ -107,8 +107,9 @@ h1 img { border-radius: 11px; box-shadow: 0 0 0 1.5px #e2b566; }
 .mit-figur #start .leise { margin: 10px 0 0; }
 .mit-figur #start .widmung { margin-top: 12px; }
 /* Eigenes Hintergrundbild: Die Startseite rückt nach unten, damit oben Platz für das Motiv bleibt */
-[data-eigen] body:not(.mit-figur) main:has(#start:not([hidden])) { padding-top: calc(47vh - 62px - env(safe-area-inset-top)); }
-[data-eigen] .gross { min-height: 118px; background: color-mix(in srgb, var(--card) 72%, transparent); }
-[data-eigen] .gross::before { width: 58px; height: 58px; }
-[data-eigen] #start .leise { margin: 10px 0 0; }
-[data-eigen] #start .widmung { margin-top: 12px; }
+[data-motiv] body:not(.mit-figur) main:has(#start:not([hidden])) { padding-top: calc(var(--tief) - 62px - env(safe-area-inset-top)); }
+[data-motiv] .gross { min-height: 118px; background: color-mix(in srgb, var(--card) 72%, transparent); }
+[data-motiv] .gross::before { width: 58px; height: 58px; }
+[data-motiv] #start .leise { margin: 10px 0 0; }
+[data-motiv] #start .widmung { margin-top: 12px; }
+.mit-figur #szene { background-image: var(--img-m, var(--img-a)); }

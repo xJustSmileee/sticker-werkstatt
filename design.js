@@ -2,7 +2,7 @@
 // Läuft im <head>, damit beim Start nichts in der falschen Farbe aufblitzt.
 "use strict";
 const DESIGNS = {
-  funken: { name: "Feenfunken", bg: "#052029", card: "#0a3340", card2: "#0f4553", line: "#2a8291", bar: "#041a21", accent: "#6fe6ea", accent2: "#ff9a5c", muted: "#a9d3d8", b1: "#c24a14", b2: "#b8326f", fx: "funken" },
+  funken: { name: "Feenfunken", bg: "#052029", card: "#0a3340", card2: "#0f4553", line: "#2a8291", bar: "#041a21", accent: "#6fe6ea", accent2: "#ff9a5c", muted: "#a9d3d8", b1: "#c24a14", b2: "#b8326f", fx: "funken", tief: 53, mond: true },
   feen: { name: "Feenzauber", bg: "#1d0a33", card: "#341552", card2: "#48206c", line: "#7d46a8", bar: "#17072a", accent: "#ff8fd8", accent2: "#7fe9f5", muted: "#d9b8ea", b1: "#c2358f", b2: "#6b45cf", fx: "feen" },
   sakura: { name: "Kirschblüten-Nacht", bg: "#150a1d", card: "#2a1532", card2: "#3c1d43", line: "#693866", bar: "#10071a", accent: "#ff97bd", accent2: "#ffcf7a", muted: "#d3adc6", b1: "#b8386e", b2: "#7b2d72", fx: "petals" },
   candy: { name: "Candy-Traumland", bg: "#1e0c2c", card: "#351848", card2: "#48225f", line: "#77459a", bar: "#180824", accent: "#ff97d5", accent2: "#97f0dc", muted: "#d6b3e2", b1: "#c23d8c", b2: "#7a45c0", fx: "candy" },
@@ -33,7 +33,12 @@ function setzeDesign(id) {
   // Solange das eigene Bild noch geladen wird, nicht erst kurz das andere zeigen.
   const wartet = !EIGEN[id] && merke.lies(`bild-${id}`);
   el.style.setProperty("--img-a", wartet ? "none" : szene(id));
-  el.toggleAttribute("data-eigen", !!EIGEN[id] || !!wartet);
+  // Motiv, das weit nach unten reicht (tief: Prozent der Bildhöhe): Die Startseite rückt darunter.
+  const eigen = !!EIGEN[id] || !!wartet;
+  el.toggleAttribute("data-motiv", eigen || !!d.tief);
+  el.style.setProperty("--tief", `${eigen ? 47 : d.tief || 0}vh`);
+  // Mit eigener Figur steht dort der Mond ohne Fee.
+  if (d.mond && !eigen) el.style.setProperty("--img-m", `url(theme/${id}-mond.jpg)`); else el.style.removeProperty("--img-m");
   el.style.setProperty("--motiv", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${MOTIVE[id]}</svg>`)}")`);
   el.style.setProperty("--img-ic", `url(theme/${id}-ic.png)`);
   document.querySelector('meta[name="theme-color"]').content = d.bar;

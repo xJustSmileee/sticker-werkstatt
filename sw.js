@@ -1,7 +1,7 @@
 // Offline-Betrieb und die Kopfzeilen, die mehrere Rechenkerne erlauben.
 const LAGER = "sticker-v1", FEST = "sticker-modelle-v2";
 const DESIGNS = ["feen", "funken", "sakura", "candy", "wolf", "wald", "weihnacht"].flatMap((d) => [`theme/${d}-a.jpg`, `theme/${d}-ic.png`]);
-const APP = [...DESIGNS, "./", "index.html", "stil.css", "design.js", "app.js", "kern.js", "arbeiter.js", "manifest.webmanifest", "logo-180.png", "logo-512.png"];
+const APP = [...DESIGNS, "theme/funken-mond.jpg", "./", "index.html", "stil.css", "design.js", "app.js", "kern.js", "arbeiter.js", "manifest.webmanifest", "logo-180.png", "logo-512.png"];
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(LAGER).then((c) => c.addAll(APP.map((p) => new Request(p, { cache: "reload" }))))); });
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (![LAGER, FEST].includes(k)) await caches.delete(k);
