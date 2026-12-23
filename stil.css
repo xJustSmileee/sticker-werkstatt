@@ -99,3 +99,10 @@ h1 img { border-radius: 11px; box-shadow: 0 0 0 1.5px #e2b566; }
 #sammlung { padding: 16px 14px; border: 1.5px solid transparent; border-radius: 24px; background: var(--flaeche); box-shadow: 0 6px 22px #0008; }
 #sammlung .leise { margin: 4px 0 0; }
 #sammlung details, #sammlung #kopiert { box-shadow: none; }
+/* Eigene Figur: steht auf dem Hintergrund, die Startseite rückt dafür nach unten */
+#figur { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 62px); width: min(92vw, 40vh); height: 40vh; object-fit: contain; transform: translateX(-50%); filter: drop-shadow(0 0 18px color-mix(in srgb, var(--accent) 55%, transparent)); }
+.mit-figur main:has(#start:not([hidden])) { padding-top: calc(40vh + 8px); }
+.mit-figur .gross { min-height: 118px; }
+.mit-figur .gross::before { width: 58px; height: 58px; }
+.mit-figur #start .leise { margin: 10px 0 0; }
+.mit-figur #start .widmung { margin-top: 12px; }

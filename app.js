@@ -197,6 +197,7 @@ function knoepfe() {
   const l = auswahl(), eins = l.length === 1 ? l[0] : null, bewegt = l.some((s) => s.bewegt);
   for (const id of ["kopieren", "paket", "einzeln", "loeschen"]) $(id).disabled = !l.length;
   $("kopiert").hidden = true; $("kopieren").hidden = bewegt;
+  $("als-figur").disabled = !eins;
   $("gif").hidden = $("gif-hilfe").hidden = !bewegt;
   $("gif").disabled = !eins?.gif;
   $("gif").textContent = !eins ? "Bitte nur einen Sticker auswählen" : eins.gif ? "Als bewegtes GIF teilen" : eins.gif === null ? "GIF ist nicht möglich" : "GIF wird vorbereitet …";
@@ -247,6 +248,21 @@ $("loeschen").onclick = async () => {
   sticker = sticker.filter((s) => !gewaehlt.has(s.id)); gewaehlt.clear(); zeigeSammlung();
 };
 
+// ------------------------------------------------------------------ Eigene Figur auf dem Hintergrund (Eintrag 0, bleibt auf dem Gerät)
+function zeigeFigur(f) {
+  const i = $("figur");
+  if (i.src) URL.revokeObjectURL(i.src);
+  i.hidden = $("figur-weg").hidden = !f; $("figur-info").hidden = !!f;
+  document.body.classList.toggle("mit-figur", !!f);
+  if (f) i.src = URL.createObjectURL(new Blob([f.daten], { type: "image/webp" })); else i.removeAttribute("src");
+}
+$("als-figur").onclick = async () => {
+  const f = { id: 0, daten: auswahl()[0].daten };
+  zeigeFigur(f); $("start").hidden = false; $("arbeit").hidden = true; document.querySelector("main").scrollTop = 0;
+  try { await lager("readwrite", (s) => s.put(f)); } catch { sage("Die Figur konnte nicht dauerhaft gespeichert werden."); }
+};
+$("figur-weg").onclick = async () => { zeigeFigur(null); try { await lager("readwrite", (s) => s.delete(0)); } catch { /* privates Fenster */ } };
+
 // ------------------------------------------------------------------ Start
 (async () => {
   if ("serviceWorker" in navigator) {
@@ -258,5 +274,5 @@ $("loeschen").onclick = async () => {
   }
   starteRechner();
   navigator.storage?.persist?.();
-  try { sticker = (await lager("readonly", (s) => s.getAll())).sort((a, b) => b.id - a.id); zeigeSammlung(); } catch { /* privates Fenster */ }
+  try { const alle = await lager("readonly", (s) => s.getAll()); zeigeFigur(alle.find((s) => s.id === 0)); sticker = alle.filter((s) => s.id).sort((a, b) => b.id - a.id); zeigeSammlung(); } catch { /* privates Fenster */ }
 })();

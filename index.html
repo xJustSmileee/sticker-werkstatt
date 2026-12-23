@@ -18,7 +18,7 @@
 <script src="design.js"></script>
 </head>
 <body>
-<div id="szene"></div><canvas id="funkeln" aria-hidden="true"></canvas>
+<div id="szene"><img id="figur" alt="" hidden></div><canvas id="funkeln" aria-hidden="true"></canvas>
 <div id="app">
 <header><h1><img src="logo-180.png" alt="" width="44" height="44">JustSticker</h1><button id="zahnrad" class="rund" aria-label="Einstellungen"></button></header>
 <main>
@@ -63,6 +63,7 @@
     <button id="gif" class="haupt breit" hidden>Als bewegtes GIF teilen</button>
     <p id="gif-hilfe" class="leise" hidden>Es öffnet sich ein Menü. Wähle <strong>„Kopieren“</strong> und setze es im WhatsApp-Chat ins Textfeld ein. Oder wähle <strong>„Bild sichern“</strong> und nimm das GIF in deiner Sticker-App aus den Fotos.</p>
     <div class="zeile"><button id="einzeln">Als Datei teilen</button><button id="loeschen">Löschen</button></div>
+    <button id="als-figur" class="breit">Als Figur ins Design setzen</button>
     <details><summary>So kommen sie in WhatsApp</summary>
       <p><strong>Unbewegte Sticker, ohne weitere App:</strong></p>
       <ol><li>Tippe hier einen Sticker an und dann auf „Für WhatsApp kopieren“.</li>
@@ -84,6 +85,9 @@
   <header><h2 id="einst-titel">Einstellungen</h2><button id="zu" class="rund" aria-label="Schließen">✕</button></header>
   <h3>Design</h3>
   <div id="designs"></div>
+  <h3>Eigene Figur</h3>
+  <div class="karte"><p id="figur-info">Setze deine eigene Figur auf den Hintergrund: Mach aus dem Bild einen Sticker, tippe ihn an und wähle „Als Figur ins Design setzen“. Sie bleibt nur auf deinem Handy.</p>
+  <button id="figur-weg" class="breit" hidden>Figur entfernen</button></div>
   <h3>Bewegung</h3>
   <label class="haken karte"><input type="checkbox" id="effekte">Funkeln und schwebende Effekte</label>
   <p class="widmung">Von der besten Schwester<br>für die beste Schwester <span aria-hidden="true">💖</span></p>
