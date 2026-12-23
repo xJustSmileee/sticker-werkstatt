@@ -2,12 +2,21 @@
 // Läuft im <head>, damit beim Start nichts in der falschen Farbe aufblitzt.
 "use strict";
 const DESIGNS = {
-  feen: { name: "Feenzauber", bg: "#1d0a33", card: "#341552", card2: "#48206c", line: "#7d46a8", bar: "#17072a", accent: "#ff8fd8", accent2: "#7fe9f5", muted: "#d9b8ea", b1: "#c0368f", b2: "#6a3fc8", fx: "feen" },
-  sakura: { name: "Kirschblüten-Nacht", bg: "#150a1d", card: "#2a1532", card2: "#3c1d43", line: "#693866", bar: "#10071a", accent: "#ff97bd", accent2: "#ffcf7a", muted: "#d3adc6", b1: "#b5376c", b2: "#9b2742", fx: "petals" },
-  candy: { name: "Candy-Traumland", bg: "#1e0c2c", card: "#351848", card2: "#48225f", line: "#77459a", bar: "#180824", accent: "#ff97d5", accent2: "#97f0dc", muted: "#d6b3e2", b1: "#b83a88", b2: "#7a45c0", fx: "candy" },
-  wolf: { name: "Galaxie-Wolf", bg: "#070b1e", card: "#111a3a", card2: "#1b2752", line: "#3a4d8f", bar: "#060919", accent: "#6fd8ff", accent2: "#b58bff", muted: "#aab6dc", b1: "#2458b8", b2: "#6a3cc4", fx: "stars" },
-  wald: { name: "Zauberwald", bg: "#06150f", card: "#0e291e", card2: "#17392b", line: "#33644c", bar: "#05110c", accent: "#74e39a", accent2: "#ffd36b", muted: "#a5c7b2", b1: "#1c7a4d", b2: "#66701b", fx: "fire" },
-  weihnacht: { name: "Winterweihnacht", bg: "#06141a", card: "#10262c", card2: "#18363c", line: "#3a625f", bar: "#051015", accent: "#ff8a80", accent2: "#ffd27a", muted: "#aac6c6", b1: "#b0242f", b2: "#1d6b45", fx: "snow" },
+  feen: { name: "Feenzauber", bg: "#1d0a33", card: "#341552", card2: "#48206c", line: "#7d46a8", bar: "#17072a", accent: "#ff8fd8", accent2: "#7fe9f5", muted: "#d9b8ea", b1: "#c2358f", b2: "#6b45cf", fx: "feen" },
+  sakura: { name: "Kirschblüten-Nacht", bg: "#150a1d", card: "#2a1532", card2: "#3c1d43", line: "#693866", bar: "#10071a", accent: "#ff97bd", accent2: "#ffcf7a", muted: "#d3adc6", b1: "#b8386e", b2: "#7b2d72", fx: "petals" },
+  candy: { name: "Candy-Traumland", bg: "#1e0c2c", card: "#351848", card2: "#48225f", line: "#77459a", bar: "#180824", accent: "#ff97d5", accent2: "#97f0dc", muted: "#d6b3e2", b1: "#c23d8c", b2: "#7a45c0", fx: "candy" },
+  wolf: { name: "Galaxie-Wolf", bg: "#070b1e", card: "#111a3a", card2: "#1b2752", line: "#3a4d8f", bar: "#060919", accent: "#6fd8ff", accent2: "#b58bff", muted: "#aab6dc", b1: "#2160b8", b2: "#6a3cc4", fx: "stars" },
+  wald: { name: "Zauberwald", bg: "#06150f", card: "#0e291e", card2: "#17392b", line: "#33644c", bar: "#05110c", accent: "#74e39a", accent2: "#ffd36b", muted: "#a5c7b2", b1: "#1c7a4d", b2: "#0f5a58", fx: "fire" },
+  weihnacht: { name: "Winterweihnacht", bg: "#06141a", card: "#10262c", card2: "#18363c", line: "#3a625f", bar: "#051015", accent: "#ff8a80", accent2: "#ffd27a", muted: "#aac6c6", b1: "#b0242f", b2: "#7d1424", fx: "snow" },
+};
+// Kleines Motiv links und rechts auf den Knöpfen (rechts gespiegelt), 24 × 24
+const MOTIVE = {
+  feen: '<path id="a" d="M11.300 13C10.500 7 6 2.500.500 3 .500 8.500 3.500 13 11.300 13ZM11.300 14.200C6.500 13.600 3.500 15.500 4 20.500 8.500 21.500 11 18.500 11.300 14.200Z"/><use href="#a" transform="matrix(-1 0 0 1 24 0)"/>',
+  sakura: '<g id="b"><path id="a" d="M12 11C8 8 8 4 10.500 1.500L12 3l1.500-1.500C16 4 16 8 12 11Z"/><use href="#a" transform="rotate(72 12 12)"/><use href="#a" transform="rotate(144 12 12)"/><use href="#a" transform="rotate(216 12 12)"/><use href="#a" transform="rotate(288 12 12)"/></g>',
+  candy: '<path d="M12 21C3 15 1 10 3 6.500 5 3 10 3 12 7c2-4 7-4 9-.5 2 3.500 0 8.500-9 14.500Z"/>',
+  wolf: '<path d="M12 1c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11Z"/>',
+  wald: '<path d="M22 12C17 4 8 3 1 9c2 8 11 11 18 5L8 11l12 1.500Z"/>',
+  weihnacht: '<g fill="none" stroke="#000" stroke-width="1.800" stroke-linecap="round"><path id="a" d="M12 12V2M12 5.500 9.500 3M12 5.500 14.500 3"/><use href="#a" transform="rotate(60 12 12)"/><use href="#a" transform="rotate(120 12 12)"/><use href="#a" transform="rotate(180 12 12)"/><use href="#a" transform="rotate(240 12 12)"/><use href="#a" transform="rotate(300 12 12)"/></g>',
 };
 const merke = { lies(k) { try { return localStorage.getItem(k); } catch { return null; } }, schreib(k, v) { try { localStorage.setItem(k, v); } catch { /* privater Modus */ } } };
 let designId = DESIGNS[merke.lies("design")] ? merke.lies("design") : "feen";
@@ -18,6 +27,7 @@ function setzeDesign(id) {
   const d = DESIGNS[id], el = document.documentElement;
   for (const k of ["bg", "card", "card2", "line", "bar", "accent", "accent2", "muted", "b1", "b2"]) el.style.setProperty(`--${k}`, d[k]);
   el.style.setProperty("--img-a", `url(theme/${id}-a.jpg)`);
+  el.style.setProperty("--motiv", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${MOTIVE[id]}</svg>`)}")`);
   el.style.setProperty("--img-ic", `url(theme/${id}-ic.png)`);
   document.querySelector('meta[name="theme-color"]').content = d.bar;
 }
