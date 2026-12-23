@@ -263,6 +263,33 @@ $("als-figur").onclick = async () => {
 };
 $("figur-weg").onclick = async () => { zeigeFigur(null); try { await lager("readwrite", (s) => s.delete(0)); } catch { /* privates Fenster */ } };
 
+// ------------------------------------------------------------------ Eigenes Hintergrundbild je Design (bleibt auf dem Gerät)
+function setzeBild(id, daten) {
+  if (EIGEN[id]) URL.revokeObjectURL(EIGEN[id]);
+  if (daten) { EIGEN[id] = URL.createObjectURL(new Blob([daten], { type: "image/jpeg" })); merke.schreib(`bild-${id}`, "ja"); }
+  else { delete EIGEN[id]; merke.schreib(`bild-${id}`, ""); }
+  document.querySelector(`#designs [data-id="${id}"]`).style.backgroundImage = szene(id);
+  if (id === designId) setzeDesign(id);
+  bildInfo();
+}
+function bildInfo() { $("bild-design").textContent = DESIGNS[designId].name; $("bild-weg").hidden = !EIGEN[designId]; }
+document.addEventListener("design", bildInfo); bildInfo();
+$("bild-datei").onchange = async (e) => {
+  const datei = e.target.files[0], id = designId; e.target.value = "";
+  if (!datei) return;
+  try {
+    const i = new Image(), url = URL.createObjectURL(datei);
+    i.src = url; await i.decode();
+    const k = Math.min(1, 2200 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement("canvas");
+    c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
+    c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    const daten = new Uint8Array(await (await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.9))).arrayBuffer());
+    setzeBild(id, daten);
+    try { await lager("readwrite", (s) => s.put({ id: `bild-${id}`, daten })); } catch { $("einstellungen").close(); sage("Das Bild konnte nicht dauerhaft gespeichert werden."); }
+  } catch { $("einstellungen").close(); sage("Dieses Bild kann das Handy nicht lesen."); }
+};
+$("bild-weg").onclick = async () => { const id = designId; setzeBild(id, null); try { await lager("readwrite", (s) => s.delete(`bild-${id}`)); } catch { /* privates Fenster */ } };
+
 // ------------------------------------------------------------------ Start
 (async () => {
   if ("serviceWorker" in navigator) {
@@ -274,5 +301,7 @@ $("figur-weg").onclick = async () => { zeigeFigur(null); try { await lager("read
   }
   starteRechner();
   navigator.storage?.persist?.();
-  try { const alle = await lager("readonly", (s) => s.getAll()); zeigeFigur(alle.find((s) => s.id === 0)); sticker = alle.filter((s) => s.id).sort((a, b) => b.id - a.id); zeigeSammlung(); } catch { /* privates Fenster */ }
+  try { const alle = await lager("readonly", (s) => s.getAll()); zeigeFigur(alle.find((s) => s.id === 0));
+    for (const id of Object.keys(DESIGNS)) { const b = alle.find((s) => s.id === `bild-${id}`); if (b || merke.lies(`bild-${id}`)) setzeBild(id, b?.daten); }
+    sticker = alle.filter((s) => typeof s.id === "number" && s.id).sort((a, b) => b.id - a.id); zeigeSammlung(); } catch { /* privates Fenster */ }
 })();

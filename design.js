@@ -2,8 +2,8 @@
 // Läuft im <head>, damit beim Start nichts in der falschen Farbe aufblitzt.
 "use strict";
 const DESIGNS = {
-  feen: { name: "Feenzauber", bg: "#1d0a33", card: "#341552", card2: "#48206c", line: "#7d46a8", bar: "#17072a", accent: "#ff8fd8", accent2: "#7fe9f5", muted: "#d9b8ea", b1: "#c2358f", b2: "#6b45cf", fx: "feen" },
   funken: { name: "Feenfunken", bg: "#052029", card: "#0a3340", card2: "#0f4553", line: "#2a8291", bar: "#041a21", accent: "#6fe6ea", accent2: "#ff9a5c", muted: "#a9d3d8", b1: "#c24a14", b2: "#b8326f", fx: "funken" },
+  feen: { name: "Feenzauber", bg: "#1d0a33", card: "#341552", card2: "#48206c", line: "#7d46a8", bar: "#17072a", accent: "#ff8fd8", accent2: "#7fe9f5", muted: "#d9b8ea", b1: "#c2358f", b2: "#6b45cf", fx: "feen" },
   sakura: { name: "Kirschblüten-Nacht", bg: "#150a1d", card: "#2a1532", card2: "#3c1d43", line: "#693866", bar: "#10071a", accent: "#ff97bd", accent2: "#ffcf7a", muted: "#d3adc6", b1: "#b8386e", b2: "#7b2d72", fx: "petals" },
   candy: { name: "Candy-Traumland", bg: "#1e0c2c", card: "#351848", card2: "#48225f", line: "#77459a", bar: "#180824", accent: "#ff97d5", accent2: "#97f0dc", muted: "#d6b3e2", b1: "#c23d8c", b2: "#7a45c0", fx: "candy" },
   wolf: { name: "Galaxie-Wolf", bg: "#070b1e", card: "#111a3a", card2: "#1b2752", line: "#3a4d8f", bar: "#060919", accent: "#6fd8ff", accent2: "#b58bff", muted: "#aab6dc", b1: "#2160b8", b2: "#6a3cc4", fx: "stars" },
@@ -21,14 +21,19 @@ const MOTIVE = {
   weihnacht: '<g fill="none" stroke="#000" stroke-width="1.800" stroke-linecap="round"><path id="a" d="M12 12V2M12 5.500 9.500 3M12 5.500 14.500 3"/><use href="#a" transform="rotate(60 12 12)"/><use href="#a" transform="rotate(120 12 12)"/><use href="#a" transform="rotate(180 12 12)"/><use href="#a" transform="rotate(240 12 12)"/><use href="#a" transform="rotate(300 12 12)"/></g>',
 };
 const merke = { lies(k) { try { return localStorage.getItem(k); } catch { return null; } }, schreib(k, v) { try { localStorage.setItem(k, v); } catch { /* privater Modus */ } } };
-let designId = DESIGNS[merke.lies("design")] ? merke.lies("design") : "feen";
+const EIGEN = {};                                           // Design → eigenes Hintergrundbild (füllt app.js aus dem Gerätespeicher)
+const szene = (id) => `url(${EIGEN[id] || `theme/${id}-a.jpg`})`;
+let designId = DESIGNS[merke.lies("design")] ? merke.lies("design") : "funken";
 let effekteAn = merke.lies("effekte") !== "aus";
 
 function setzeDesign(id) {
   designId = id;
   const d = DESIGNS[id], el = document.documentElement;
   for (const k of ["bg", "card", "card2", "line", "bar", "accent", "accent2", "muted", "b1", "b2"]) el.style.setProperty(`--${k}`, d[k]);
-  el.style.setProperty("--img-a", `url(theme/${id}-a.jpg)`);
+  // Solange das eigene Bild noch geladen wird, nicht erst kurz das andere zeigen.
+  const wartet = !EIGEN[id] && merke.lies(`bild-${id}`);
+  el.style.setProperty("--img-a", wartet ? "none" : szene(id));
+  el.toggleAttribute("data-eigen", !!EIGEN[id] || !!wartet);
   el.style.setProperty("--motiv", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${MOTIVE[id]}</svg>`)}")`);
   el.style.setProperty("--img-ic", `url(theme/${id}-ic.png)`);
   document.querySelector('meta[name="theme-color"]').content = d.bar;
@@ -95,8 +100,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const zeige = () => { for (const b of box.children) b.setAttribute("aria-pressed", b.dataset.id === designId); };
   for (const [id, d] of Object.entries(DESIGNS)) {
     const b = document.createElement("button"), t = document.createElement("span");
-    b.dataset.id = id; b.style.backgroundImage = `url(theme/${id}-a.jpg)`; t.textContent = d.name; b.append(t);
-    b.onclick = () => { setzeDesign(id); merke.schreib("design", id); zeige(); fxStart(); };
+    b.dataset.id = id; b.style.backgroundImage = szene(id); t.textContent = d.name; b.append(t);
+    b.onclick = () => { setzeDesign(id); merke.schreib("design", id); zeige(); fxStart(); document.dispatchEvent(new Event("design")); };
     box.append(b);
   }
   zeige();
