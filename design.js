@@ -26,6 +26,9 @@ const szene = (id) => `url(${EIGEN[id] || `theme/${id}-a.jpg`})`;
 let designId = DESIGNS[merke.lies("design")] ? merke.lies("design") : "funken";
 let effekteAn = merke.lies("effekte") !== "aus";
 
+const ALS_APP = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;   // vom Home-Bildschirm gestartet
+document.documentElement.classList.toggle("als-app", ALS_APP);
+
 function setzeDesign(id) {
   designId = id;
   const d = DESIGNS[id], el = document.documentElement;
@@ -41,7 +44,7 @@ function setzeDesign(id) {
   if (d.mond && !eigen) el.style.setProperty("--img-m", `url(theme/${id}-mond.jpg)`); else el.style.removeProperty("--img-m");
   el.style.setProperty("--motiv", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${MOTIVE[id]}</svg>`)}")`);
   el.style.setProperty("--img-ic", `url(theme/${id}-ic.png)`);
-  document.querySelector('meta[name="theme-color"]').content = d.bar;
+  document.querySelector('meta[name="theme-color"]').content = ALS_APP ? "#000" : d.bar;
 }
 setzeDesign(designId);
 
