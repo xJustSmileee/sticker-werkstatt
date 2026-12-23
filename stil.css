@@ -4,22 +4,23 @@
   --flaeche: linear-gradient(160deg, color-mix(in srgb, var(--card2) 90%, transparent), color-mix(in srgb, var(--card) 94%, transparent)) padding-box, linear-gradient(var(--bg), var(--bg)) padding-box, var(--gold) border-box; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
-html { background: var(--bar); }
-html, body { height: 100%; margin: 0; overflow: hidden; }
+html { background: var(--bg); }
+/* iPhone-Balken unten: keine durchsichtige Statusleiste (index.html) und echte Bildschirmhöhe, wie bei JustBaby */
+html, body { height: 100%; height: 100dvh; margin: 0; overflow: hidden; }
 body { color: var(--text); font: 17px/1.45 -apple-system, system-ui, "Segoe UI", sans-serif; -webkit-text-size-adjust: 100%; }
 
 /* Gemalte Szene, Funkeln, Seite */
-#szene { position: fixed; inset: 0; background: var(--bg) var(--img-a) center top / cover no-repeat; }
+#szene { position: fixed; inset: 0; height: 100dvh; background: var(--bg) var(--img-a) center top / cover no-repeat; }
 #szene::after { content: ""; position: absolute; inset: 0; background: var(--bg); opacity: var(--sc); }
 body:has(#arbeit:not([hidden])) #szene::after { opacity: max(.6, var(--sc)); }
 #funkeln { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+#app { position: fixed; inset: 0; height: 100dvh; display: flex; flex-direction: column; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 10px) 16px 6px; }
 h1, h2 { font-family: var(--serif); font-weight: 700; margin: 0; }
 h1 { font-size: 29px; line-height: 1.15; padding: .08em .06em .16em 0; background: linear-gradient(180deg, #fffaf0 20%, #ffe2a0 62%, #dba85a); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 1px #000) drop-shadow(0 2px 6px #000d); }
 h2 { font-size: 23px; color: #ffeecb; text-shadow: 0 2px 6px #000b; }
 main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 16px max(16px, calc(50% - 264px)) calc(env(safe-area-inset-bottom) + 32px); -webkit-mask-image: linear-gradient(transparent, #000 16px); mask-image: linear-gradient(transparent, #000 16px); }
-main:has(#start:not([hidden])) { padding-top: max(16px, calc(26vh - 50px)); }
+main:has(#start:not([hidden])) { padding-top: max(16px, calc(26dvh - 50px)); }
 section + section { margin-top: 26px; }
 .leise, small { color: var(--muted); font-size: 15px; text-shadow: 0 1px 3px #000c; }
 small { display: block; }
@@ -58,7 +59,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .haken input { width: 24px; height: 24px; accent-color: var(--accent); }
 .haken small { grid-column: 2; }
 #bild { position: relative; margin: 0 auto; width: fit-content; max-width: 100%; border-radius: 16px; overflow: hidden; touch-action: none; cursor: crosshair; box-shadow: 0 0 0 2px #e2b566, 0 0 26px color-mix(in srgb, var(--accent) 40%, transparent), 0 10px 30px #000a; }
-#bild canvas { display: block; max-width: 100%; max-height: 62vh; }
+#bild canvas { display: block; max-width: 100%; max-height: 62dvh; }
 #maske { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 /* Sammlung */
@@ -100,8 +101,8 @@ h1 img { border-radius: 11px; box-shadow: 0 0 0 1.5px #e2b566; }
 #sammlung .leise { margin: 4px 0 0; }
 #sammlung details, #sammlung #kopiert { box-shadow: none; }
 /* Eigene Figur: steht auf dem Hintergrund, die Startseite rückt dafür nach unten */
-#figur { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 62px); width: min(92vw, 40vh); height: 40vh; object-fit: contain; transform: translateX(-50%); filter: drop-shadow(0 0 18px color-mix(in srgb, var(--accent) 55%, transparent)); }
-.mit-figur main:has(#start:not([hidden])) { padding-top: calc(40vh + 8px); }
+#figur { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 62px); width: min(92vw, 40dvh); height: 40dvh; object-fit: contain; transform: translateX(-50%); filter: drop-shadow(0 0 18px color-mix(in srgb, var(--accent) 55%, transparent)); }
+.mit-figur main:has(#start:not([hidden])) { padding-top: calc(40dvh + 8px); }
 .mit-figur .gross { min-height: 118px; }
 .mit-figur .gross::before { width: 58px; height: 58px; }
 .mit-figur #start .leise { margin: 10px 0 0; }

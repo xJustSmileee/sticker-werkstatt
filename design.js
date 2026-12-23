@@ -36,7 +36,7 @@ function setzeDesign(id) {
   // Motiv, das weit nach unten reicht (tief: Prozent der Bildhöhe): Die Startseite rückt darunter.
   const eigen = !!EIGEN[id] || !!wartet;
   el.toggleAttribute("data-motiv", eigen || !!d.tief);
-  el.style.setProperty("--tief", `${eigen ? 47 : d.tief || 0}vh`);
+  el.style.setProperty("--tief", `${eigen ? 47 : d.tief || 0}dvh`);
   // Mit eigener Figur steht dort der Mond ohne Fee.
   if (d.mond && !eigen) el.style.setProperty("--img-m", `url(theme/${id}-mond.jpg)`); else el.style.removeProperty("--img-m");
   el.style.setProperty("--motiv", `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${MOTIVE[id]}</svg>`)}")`);
