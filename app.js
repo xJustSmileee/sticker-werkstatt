@@ -24,6 +24,7 @@ function starteRechner() {
     if (data.art === "fortschritt") warte(data.schritt, data.anteil);
     else if (data.art === "maske") { fertigGewartet(); zeigeMaske(data); }
     else if (data.art === "abgebrochen") { fertigGewartet(); sage("Abgebrochen."); }
+    else if (data.art === "gif") { const s = sticker.find((x) => x.id === data.id); if (s) { s.gif = data.gif; knoepfe(); } }
     else if (data.art === "fehler") { fertigGewartet(); sage(data.meldung); }
     else if (data.art === "fertig") {
       fertigGewartet();
@@ -192,10 +193,17 @@ function zeigeSammlung() {
   knoepfe();
 }
 const auswahl = () => sticker.filter((s) => gewaehlt.has(s.id));
-function knoepfe() { for (const id of ["kopieren", "paket", "einzeln", "loeschen"]) $(id).disabled = !gewaehlt.size; $("kopiert").hidden = true;
-  const bewegt = auswahl().some((s) => s.bewegt);             // bewegte gehen nur über die Sticker-App
-  $("kopieren").hidden = bewegt; $("paket").classList.toggle("haupt", bewegt);
+function knoepfe() {
+  const l = auswahl(), eins = l.length === 1 ? l[0] : null, bewegt = l.some((s) => s.bewegt);
+  for (const id of ["kopieren", "paket", "einzeln", "loeschen"]) $(id).disabled = !l.length;
+  $("kopiert").hidden = true; $("kopieren").hidden = bewegt;
+  $("gif").hidden = $("gif-hilfe").hidden = !bewegt;
+  $("gif").disabled = !eins?.gif;
+  $("gif").textContent = !eins ? "Bitte nur einen Sticker auswählen" : eins.gif ? "Als bewegtes GIF teilen" : eins.gif === null ? "GIF ist nicht möglich" : "GIF wird vorbereitet …";
+  // Vorher fertig rechnen: Das Handy erlaubt das Teilen-Menü nur direkt beim Tippen.
+  if (eins?.bewegt && eins.gif === undefined && !eins.wartet) { eins.wartet = true; rechner.postMessage({ befehl: "gif", id: eins.id, daten: eins.daten }); }
 }
+$("gif").onclick = () => { const s = auswahl()[0]; if (s?.gif) teile([new File([s.gif], "Sticker.gif", { type: "image/gif" })]); };
 
 async function teile(dateien) {
   if (navigator.canShare?.({ files: dateien })) {
@@ -218,7 +226,7 @@ async function alsPng(s) {
 $("kopieren").onclick = async () => {
   const l = auswahl();
   if (l.length !== 1) { sage("Zum Kopieren bitte genau einen Sticker auswählen."); return; }
-  if (l[0].bewegt) { sage("Bewegte Sticker nimmt WhatsApp nur über eine Sticker-App an. Nutze dafür „In Sticker-App öffnen“."); return; }
+  if (l[0].bewegt) { sage("Bewegte Sticker nimmt WhatsApp nur über eine Sticker-App an. Nutze dafür „Als bewegtes GIF teilen“."); return; }
   try {                                                      // Safari verlangt das Bild als Versprechen, direkt beim Tippen
     await navigator.clipboard.write([new ClipboardItem({ "image/png": alsPng(l[0]) })]);
     $("kopiert").hidden = false;
@@ -230,7 +238,8 @@ $("paket").onclick = () => {
   if (new Set(l.map((s) => s.bewegt)).size > 1) { sage("Bitte nur bewegte oder nur unbewegte Sticker auswählen."); return; }
   teile([new File([paket("Meine Sticker", l[0].symbol, l.map((s) => s.daten))], "Meine Sticker.wastickers", { type: "application/octet-stream" })]);
 };
-$("einzeln").onclick = () => teile(auswahl().map((s, i) => new File([s.daten], `Sticker-${i + 1}.webp`, { type: "image/webp" })));
+$("einzeln").onclick = async () => teile(await Promise.all(auswahl().map(async (s, i) => s.bewegt
+  ? new File([s.daten], `Sticker-${i + 1}.webp`, { type: "image/webp" }) : new File([await alsPng(s)], `Sticker-${i + 1}.png`, { type: "image/png" }))));
 $("loeschen").onclick = async () => {
   const l = auswahl();
   if (!confirm(l.length === 1 ? "Diesen Sticker löschen?" : `${l.length} Sticker löschen?`)) return;

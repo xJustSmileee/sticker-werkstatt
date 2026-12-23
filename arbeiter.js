@@ -1,7 +1,7 @@
 // Rechnet im Hintergrund, damit die Seite bedienbar bleibt. Alles läuft auf dem Gerät, nichts wird verschickt.
 import * as ort from "./vendor/ort.wasm.min.mjs";
 import webpModul from "./vendor/webp_enc_simd.js";
-import { animation, aussenpunkte, bewegung, glaetten, gleichheit, innenpunkte, max2d, ohneSymbole, rauch, schieben, teile, weich } from "./kern.js";
+import { animation, aussenpunkte, bewegung, einzelbilder, gif, glaetten, gleichheit, innenpunkte, max2d, ohneSymbole, rauch, schieben, teile, weich } from "./kern.js";
 
 ort.env.wasm.wasmPaths = new URL("./vendor/", import.meta.url).href;
 ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) - 1)) : 1;
@@ -181,6 +181,16 @@ function zusammen(liste) {
 const zeige = () => { const m = zusammen(teileListe); postMessage({ art: "maske", maske: m, w: W, h: H, teile: teileListe.length }, [m.buffer]); };
 
 const befehle = {
+  async gif({ id, daten }) {
+    try {
+      const e = einzelbilder(daten), l = [], c = new OffscreenCanvas(KANTE, KANTE), g = c.getContext("2d", { willReadFrequently: true });
+      for (const b of e.bilder) {
+        g.clearRect(0, 0, KANTE, KANTE); g.drawImage(await createImageBitmap(new Blob([b], { type: "image/webp" })), 0, 0);
+        l.push(g.getImageData(0, 0, KANTE, KANTE).data);
+      }
+      postMessage({ art: "gif", id, gif: gif(l, KANTE, KANTE, e.ms) });
+    } catch (e) { console.error(e); postMessage({ art: "gif", id, gif: null }); }
+  },
   bild({ daten, w, h }) { bilder = [daten]; W = w; H = h; teileListe = []; einb.clear(); zeige(); },
   async selbst() {
     melde("Figur wird gesucht", 0);

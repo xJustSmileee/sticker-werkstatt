@@ -50,22 +50,27 @@
 
   <section id="sammlung" hidden>
     <h2>Meine Sticker</h2>
-    <p class="leise">Tippe Sticker an, die zusammen in ein Paket sollen. Ein Paket enthält nur bewegte oder nur unbewegte.</p>
+    <p class="leise">Tippe einen Sticker an, um ihn in WhatsApp zu benutzen.</p>
     <div id="galerie"></div>
     <button id="kopieren" class="haupt breit">Für WhatsApp kopieren</button>
     <p id="kopiert" hidden>Kopiert! Tippe im WhatsApp-Chat lange ins Textfeld und wähle „Einsetzen“. <a href="whatsapp://">WhatsApp öffnen</a></p>
-    <button id="paket" class="breit">In Sticker-App öffnen</button>
-    <p id="paket-hilfe" class="leise">Es öffnet sich ein Menü. Tippe dort auf deine Sticker-App, sie fügt die Sticker zu WhatsApp hinzu.</p>
-    <div class="zeile"><button id="einzeln">Einzeln teilen</button><button id="loeschen">Löschen</button></div>
+    <button id="gif" class="haupt breit" hidden>Als bewegtes GIF teilen</button>
+    <p id="gif-hilfe" class="leise" hidden>Es öffnet sich ein Menü. Wähle <strong>„Kopieren“</strong> und setze es im WhatsApp-Chat ins Textfeld ein. Oder wähle <strong>„Bild sichern“</strong> und nimm das GIF in deiner Sticker-App aus den Fotos.</p>
+    <div class="zeile"><button id="einzeln">Als Datei teilen</button><button id="loeschen">Löschen</button></div>
     <details><summary>So kommen sie in WhatsApp</summary>
       <p><strong>Unbewegte Sticker, ohne weitere App:</strong></p>
       <ol><li>Tippe hier einen Sticker an und dann auf „Für WhatsApp kopieren“.</li>
       <li>Öffne in WhatsApp einen Chat, tippe lange ins Textfeld und wähle „Einsetzen“. WhatsApp macht daraus einen Sticker.</li>
       <li>Halte den gesendeten Sticker gedrückt und füge ihn zu den Favoriten hinzu. Dann findest du ihn immer wieder.</li></ol>
-      <p><strong>Bewegte Sticker und ganze Pakete:</strong> Das erlaubt WhatsApp nur über eine Sticker-App.</p>
-      <ol><li>Installiere eine Sticker-App, die Paketdateien (.wastickers) öffnet, zum Beispiel „Sticker Maker Studio“.</li>
-      <li>Wähle hier deine Sticker aus und tippe auf „In Sticker-App öffnen“.</li>
-      <li>Tippe im Menü auf die Sticker-App. Dort fügst du das Paket zu WhatsApp hinzu.</li></ol></details>
+      <p><strong>Bewegte Sticker, ohne weitere App:</strong></p>
+      <ol><li>Tippe hier den Sticker an und dann auf „Als bewegtes GIF teilen“.</li>
+      <li>Wähle im Menü „Kopieren“.</li>
+      <li>Setze es im WhatsApp-Chat ins Textfeld ein. Fragt WhatsApp nicht nach einem Sticker, nimm den nächsten Weg.</li></ol>
+      <p><strong>Bewegte Sticker, mit Sticker-App:</strong></p>
+      <ol><li>Tippe auf „Als bewegtes GIF teilen“ und wähle „Bild sichern“.</li>
+      <li>Lege in der Sticker-App (zum Beispiel „Sticker Maker Studio“) ein neues Paket an und wähle das GIF aus deinen Fotos.</li>
+      <li>WhatsApp verlangt mindestens 3 Sticker je Paket. Nimm notfalls dreimal dasselbe GIF. Dann füge das Paket zu WhatsApp hinzu.</li></ol>
+      <p><strong>Für Android:</strong> <button id="paket">Paketdatei (.wastickers) teilen</button></p></details>
   </section>
 </main>
 <div id="warten" hidden role="status"><div><p id="schritt"></p><progress id="balken" max="1"></progress><button id="abbrechen">Abbrechen</button></div></div>

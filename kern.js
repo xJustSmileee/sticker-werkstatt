@@ -267,6 +267,97 @@ export function animation(bilder, w, h, ms) {
   return kette([text("RIFF"), zahl(rest.length, 4), rest]);
 }
 
+/** Unsere Animation wieder in Einzelbilder zerlegen → { ms, bilder: [WebP, …] } */
+export function einzelbilder(webp) {
+  const v = new DataView(webp.buffer, webp.byteOffset, webp.byteLength), out = [];
+  let ms = 125;
+  for (let p = 12; p + 8 <= webp.length;) {
+    const n = v.getUint32(p + 4, true);
+    if (String.fromCharCode(...webp.subarray(p, p + 4)) === "ANMF") {
+      const k = webp.subarray(p + 8, p + 8 + n);
+      ms = k[12] | k[13] << 8 | k[14] << 16;
+      const rest = kette([text("WEBP"), block("VP8X", kette([Uint8Array.of(0x10, 0, 0, 0), k.subarray(6, 12)])), k.subarray(16)]);
+      out.push(kette([text("RIFF"), zahl(rest.length, 4), rest]));
+    }
+    p += 8 + n + (n % 2);
+  }
+  return { ms, bilder: out };
+}
+
+// ------------------------------------------------------------------ GIF (für Apps, die kein bewegtes WebP lesen)
+const BAYER = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22,
+  3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
+
+/** 255 Farben nach dem Medianschnitt; → { farben, naechste(r, g, b) } */
+function palette(bilder) {
+  const zahl32 = new Uint32Array(32768);
+  for (const d of bilder) for (let i = 0; i < d.length; i += 12) if (d[i + 3] > 60) zahl32[(d[i] >> 3) << 10 | (d[i + 1] >> 3) << 5 | d[i + 2] >> 3]++;
+  const alle = [];
+  for (let c = 0; c < 32768; c++) if (zahl32[c]) alle.push([c >> 10, c >> 5 & 31, c & 31, zahl32[c]]);
+  const kiste = (l) => {
+    let achse = 0, breit = -1;
+    for (let k = 0; k < 3; k++) { let a = 32, b = -1; for (const c of l) { if (c[k] < a) a = c[k]; if (c[k] > b) b = c[k]; } if (b - a > breit) { breit = b - a; achse = k; } }
+    return { l, achse, wert: breit * Math.sqrt(l.reduce((s, c) => s + c[3], 0)) };
+  };
+  const kisten = [kiste(alle.length ? alle : [[31, 31, 31, 1]])];
+  while (kisten.length < 255) {
+    const i = kisten.reduce((a, k, j) => k.wert > kisten[a].wert ? j : a, 0), { l, achse, wert } = kisten[i];
+    if (wert <= 0) break;
+    l.sort((a, b) => a[achse] - b[achse]);
+    const halb = l.reduce((s, c) => s + c[3], 0) / 2;
+    let s = 0, k = 0;
+    while (k < l.length - 1 && (s += l[k][3]) < halb) k++;
+    k = Math.min(l.length - 1, Math.max(1, k));
+    kisten.splice(i, 1, kiste(l.slice(0, k)), kiste(l.slice(k)));
+  }
+  const farben = kisten.map(({ l }) => { const n = l.reduce((s, c) => s + c[3], 0); return [0, 1, 2].map((k) => Math.min(255, Math.round(l.reduce((s, c) => s + c[k] * c[3], 0) / n * 255 / 31))); });
+  const merk = new Int16Array(32768).fill(-1);
+  return { farben, naechste(r, g, b) {
+    const c = (r >> 3) << 10 | (g >> 3) << 5 | b >> 3;
+    if (merk[c] < 0) { let best = Infinity; farben.forEach((f, i) => { const d = 2 * (f[0] - r) ** 2 + 4 * (f[1] - g) ** 2 + 3 * (f[2] - b) ** 2; if (d < best) { best = d; merk[c] = i; } }); }
+    return merk[c];
+  } };
+}
+
+function lzw(px) {
+  const out = [], puffer = [];
+  let bits = 0, wert = 0, breite = 9, naechster = 258, tab = new Map();
+  const schreib = (c) => { wert |= c << bits; bits += breite; while (bits >= 8) { puffer.push(wert & 255); wert >>>= 8; bits -= 8; } };
+  schreib(256);
+  let vor = px[0];
+  for (let i = 1; i < px.length; i++) {
+    const k = vor * 256 + px[i], t = tab.get(k);
+    if (t !== undefined) { vor = t; continue; }
+    schreib(vor);
+    if (naechster < 4096) { tab.set(k, naechster); if (naechster === 1 << breite) breite++; naechster++; }
+    else { schreib(256); tab = new Map(); breite = 9; naechster = 258; }
+    vor = px[i];
+  }
+  schreib(vor); schreib(257);
+  if (bits) puffer.push(wert & 255);
+  for (let i = 0; i < puffer.length; i += 255) { const t = puffer.slice(i, i + 255); out.push(Uint8Array.of(t.length), Uint8Array.from(t)); }
+  return kette([Uint8Array.of(8), ...out, Uint8Array.of(0)]);
+}
+
+/** bilder: RGBA w × h. GIF kennt nur ganz durchsichtig oder deckend: Kanten werden hart, Rauch wird gepunktet. */
+export function gif(bilder, w, h, ms) {
+  const pal = palette(bilder), tafel = new Uint8Array(768);
+  pal.farben.forEach((f, i) => tafel.set(f, i * 3));
+  const teil = [text("GIF89a"), zahl(w, 2), zahl(h, 2), Uint8Array.of(0xf7, 255, 0), tafel, Uint8Array.of(0x21, 0xff, 11), text("NETSCAPE2.0"), Uint8Array.of(3, 1, 0, 0, 0)];
+  bilder.forEach((d, n) => {
+    const a = new Uint8Array(w * h), px = new Uint8Array(w * h);
+    for (let p = 0; p < a.length; p++) a[p] = d[p * 4 + 3];
+    const nah = max2d(a, w, h, 3);
+    for (let p = 0; p < a.length; p++) {
+      const x = p % w, y = (p / w) | 0, schwelle = nah[p] > 235 ? 128 : (BAYER[(y >> 1 & 7) * 8 + (x >> 1 & 7)] + 0.5) * 4;
+      px[p] = a[p] >= schwelle && a[p] > 8 ? pal.naechste(d[p * 4], d[p * 4 + 1], d[p * 4 + 2]) : 255;
+    }
+    const cs = Math.round((n + 1) * ms / 10) - Math.round(n * ms / 10);
+    teil.push(Uint8Array.of(0x21, 0xf9, 4, 0b1001), zahl(cs, 2), Uint8Array.of(255, 0, 0x2c, 0, 0, 0, 0), zahl(w, 2), zahl(h, 2), Uint8Array.of(0), lzw(px));
+  });
+  return kette([...teil, Uint8Array.of(0x3b)]);
+}
+
 function crc(d) {
   let c = -1;
   for (const b of d) { c ^= b; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); }
