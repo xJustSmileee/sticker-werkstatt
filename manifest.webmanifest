@@ -1,0 +1,1 @@
+{"name":"Sticker-Werkstatt","short_name":"Sticker","description":"Sticker aus Bildern und Videos","lang":"de","start_url":"./","scope":"./","display":"standalone","background_color":"#1b1430","theme_color":"#1b1430","icons":[{"src":"symbol-180.png","sizes":"180x180","type":"image/png"},{"src":"symbol-512.png","sizes":"512x512","type":"image/png"}]}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sticker-Werkstatt</title>
+<meta name="description" content="Macht aus Bildern und kurzen Videos Sticker. Alles bleibt auf deinem Gerät.">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; media-src blob:; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="theme-color" content="#1b1430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sticker">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="symbol-180.png">
+<link rel="icon" href="symbol-180.png">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header><h1>Sticker-Werkstatt</h1></header>
+<main>
+  <section id="start">
+    <label class="gross">Bild oder Video wählen<input type="file" id="datei" accept="image/*,video/*" hidden></label>
+    <p class="leise">Alles passiert auf deinem Handy. Es wird nichts hochgeladen.</p>
+  </section>
+
+  <section id="arbeit" hidden>
+    <div id="zeit" hidden>
+      <label>Start <output id="start-t"></output><input type="range" id="ab" min="0" step="0.1" value="0"></label>
+      <label>Länge <output id="laenge-t"></output><input type="range" id="laenge" min="0.5" max="8" step="0.5" value="3"></label>
+    </div>
+    <p id="hinweis"></p>
+    <div id="bild"><canvas id="vorschau"></canvas><canvas id="maske"></canvas></div>
+    <div class="zeile">
+      <div class="wahl" role="group" aria-label="Was macht das Wischen?">
+        <button id="dazu" aria-pressed="true">Dazu</button><button id="weg" aria-pressed="false">Weg</button>
+      </div>
+      <button id="zurueck">Rückgängig</button>
+    </div>
+    <button id="selbst" class="breit">Figur automatisch finden</button>
+
+    <label>Text auf dem Sticker<input type="text" id="text" maxlength="30" placeholder="freiwillig, z. B. Guten Morgen!"></label>
+    <label class="haken"><input type="checkbox" id="rand" checked>Weißer Rand</label>
+    <label class="haken nur-video"><input type="checkbox" id="rauch">Rauch, Nebel oder Leuchten mitnehmen <small>Kamera muss stillstehen</small></label>
+    <label class="haken nur-video"><input type="checkbox" id="symbole">Symbole rechts entfernen <small>bei Aufnahmen von Reels oder TikTok</small></label>
+    <button id="machen" class="haupt breit">Sticker machen</button>
+    <p class="leise nur-video">Ein Video dauert ein paar Minuten. Lass die App so lange offen.</p>
+    <label class="anders">Andere Datei wählen<input type="file" id="datei2" accept="image/*,video/*" hidden></label>
+  </section>
+
+  <section id="sammlung" hidden>
+    <h2>Meine Sticker</h2>
+    <p class="leise">Tippe Sticker an, die zusammen in ein Paket sollen. Ein Paket enthält nur bewegte oder nur unbewegte.</p>
+    <div id="galerie"></div>
+    <button id="paket" class="haupt breit">Paket an Sticker-App senden</button>
+    <div class="zeile"><button id="einzeln">Einzeln teilen</button><button id="loeschen">Löschen</button></div>
+    <details><summary>So kommen sie in WhatsApp</summary>
+      <ol><li>Installiere eine Sticker-App, die Paketdateien (.wastickers) öffnet, zum Beispiel „Sticker Maker Studio“.</li>
+      <li>Wähle hier deine Sticker aus und tippe auf „Paket an Sticker-App senden“.</li>
+      <li>Wähle im Teilen-Menü die Sticker-App. Dort fügst du das Paket zu WhatsApp hinzu.</li></ol></details>
+  </section>
+</main>
+<div id="warten" hidden role="status"><div><p id="schritt"></p><progress id="balken" max="1"></progress><button id="abbrechen">Abbrechen</button></div></div>
+<div id="meldung" role="alert" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

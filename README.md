@@ -1,0 +1,11 @@
+# Sticker-Werkstatt
+
+Kleine Web-App, die aus Bildern und kurzen Videos Sticker macht. Alles wird auf dem Gerät berechnet, es wird nichts hochgeladen.
+
+Fremde Bausteine:
+- `modelle/ormbg_u8.onnx`: ormbg (Apache 2.0), Umwandlung: onnx-community/ormbg-ONNX
+- `modelle/vision_encoder_quantized*`, `modelle/prompt_encoder_mask_decoder_quantized*`: SAM 2.1 Hiera Tiny von Meta (Apache 2.0), Umwandlung: onnx-community/sam2.1-hiera-tiny-ONNX
+- `vendor/ort*`: ONNX Runtime Web (MIT)
+- `vendor/webp_enc_simd*`: jSquash WebP / libwebp (Apache 2.0)
+
+Die Lizenztexte liegen in `vendor/` (Apache 2.0 gilt auch für die Modelle).
