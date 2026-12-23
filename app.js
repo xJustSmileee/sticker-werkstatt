@@ -117,7 +117,7 @@ $("bild").onpointermove = (ev) => {
   if (!spur) return;
   const p = ort(ev), l = spur.at(-1), g = $("maske").getContext("2d");
   if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 0.01) return;
-  g.strokeStyle = dazu ? "#ff6fae" : "#ffffff"; g.lineWidth = Math.max(w, h) / 45; g.lineCap = "round"; g.globalAlpha = 0.8;
+  g.strokeStyle = dazu ? getComputedStyle(document.documentElement).getPropertyValue("--accent") : "#ffffff"; g.lineWidth = Math.max(w, h) / 45; g.lineCap = "round"; g.globalAlpha = 0.8;
   g.beginPath(); g.moveTo(l[0] * w, l[1] * h); g.lineTo(p[0] * w, p[1] * h); g.stroke(); g.globalAlpha = 1;
   spur.push(p);
 };

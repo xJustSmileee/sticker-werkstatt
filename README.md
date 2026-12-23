@@ -9,3 +9,7 @@ Fremde Bausteine:
 - `vendor/webp_enc_simd*`: jSquash WebP / libwebp (Apache 2.0)
 
 Die Lizenztexte liegen in `vendor/` (Apache 2.0 gilt auch für die Modelle).
+
+## Designs
+
+Die Hintergründe und Symbole in `theme/` wurden mit ChatGPT erstellt. Neues Design: zwei Bilder ablegen, in `design.js` und `sw.js` eintragen.

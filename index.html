@@ -15,9 +15,12 @@
 <link rel="apple-touch-icon" href="symbol-180.png">
 <link rel="icon" href="symbol-180.png">
 <link rel="stylesheet" href="stil.css">
+<script src="design.js"></script>
 </head>
 <body>
-<header><h1>Sticker-Werkstatt</h1></header>
+<div id="szene"></div><canvas id="funkeln" aria-hidden="true"></canvas>
+<div id="app">
+<header><h1>Sticker-Werkstatt</h1><button id="zahnrad" class="rund" aria-label="Einstellungen"></button></header>
 <main>
   <section id="start">
     <label class="gross">Bild oder Video wählen<input type="file" id="datei" accept="image/*,video/*" hidden></label>
@@ -25,7 +28,7 @@
   </section>
 
   <section id="arbeit" hidden>
-    <div id="zeit" hidden>
+    <div id="zeit" class="karte" hidden>
       <label>Start <output id="start-t"></output><input type="range" id="ab" min="0" step="0.1" value="0"></label>
       <label>Länge <output id="laenge-t"></output><input type="range" id="laenge" min="0.5" max="8" step="0.5" value="3"></label>
     </div>
@@ -39,10 +42,12 @@
     </div>
     <button id="selbst" class="breit">Figur automatisch finden</button>
 
+    <div class="karte">
     <label>Text auf dem Sticker<input type="text" id="text" maxlength="30" placeholder="freiwillig, z. B. Guten Morgen!"></label>
     <label class="haken"><input type="checkbox" id="rand" checked>Weißer Rand</label>
     <label class="haken nur-video"><input type="checkbox" id="rauch">Rauch, Nebel oder Leuchten mitnehmen <small>Kamera muss stillstehen</small></label>
     <label class="haken nur-video"><input type="checkbox" id="symbole">Symbole rechts entfernen <small>bei Aufnahmen von Reels oder TikTok</small></label>
+    </div>
     <button id="machen" class="haupt breit">Sticker machen</button>
     <p class="leise nur-video">Ein Video dauert ein paar Minuten. Lass die App so lange offen.</p>
     <label class="anders">Andere Datei wählen<input type="file" id="datei2" accept="image/*,video/*" hidden></label>
@@ -73,6 +78,14 @@
       <p><strong>Für Android:</strong> <button id="paket">Paketdatei (.wastickers) teilen</button></p></details>
   </section>
 </main>
+</div>
+<dialog id="einstellungen" aria-labelledby="einst-titel"><div>
+  <header><h2 id="einst-titel">Einstellungen</h2><button id="zu" class="rund" aria-label="Schließen">✕</button></header>
+  <h3>Design</h3>
+  <div id="designs"></div>
+  <h3>Bewegung</h3>
+  <label class="haken karte"><input type="checkbox" id="effekte">Funkeln und schwebende Effekte</label>
+</div></dialog>
 <div id="warten" hidden role="status"><div><p id="schritt"></p><progress id="balken" max="1"></progress><button id="abbrechen">Abbrechen</button></div></div>
 <div id="meldung" role="alert" hidden></div>
 <script type="module" src="app.js"></script>
