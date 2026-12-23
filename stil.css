@@ -34,6 +34,8 @@ input[type="text"] { display: block; width: 100%; font: inherit; margin-top: 6px
 #galerie button { padding: 6px; aspect-ratio: 1; background: repeating-conic-gradient(#3b2f5c 0 25%, #302650 0 50%) 0 0 / 18px 18px; }
 #galerie button[aria-pressed="true"] { outline: 4px solid var(--akzent); }
 #galerie img { width: 100%; height: 100%; object-fit: contain; display: block; }
+#kopiert { padding: 12px 14px; border-radius: 12px; background: var(--flaeche); }
+#kopiert a { color: var(--akzent); font-weight: 600; white-space: nowrap; }
 summary { padding: 12px 0; cursor: pointer; }
 #warten { position: fixed; inset: 0; display: grid; place-items: center; background: #120c22d9; padding: 24px; z-index: 2; }
 #warten > div { width: min(100%, 360px); text-align: center; }

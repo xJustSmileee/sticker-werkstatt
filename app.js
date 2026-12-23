@@ -192,7 +192,7 @@ function zeigeSammlung() {
   knoepfe();
 }
 const auswahl = () => sticker.filter((s) => gewaehlt.has(s.id));
-function knoepfe() { for (const id of ["paket", "einzeln", "loeschen"]) $(id).disabled = !gewaehlt.size; }
+function knoepfe() { for (const id of ["kopieren", "paket", "einzeln", "loeschen"]) $(id).disabled = !gewaehlt.size; $("kopiert").hidden = true; }
 
 async function teile(dateien) {
   if (navigator.canShare?.({ files: dateien })) {
@@ -205,6 +205,22 @@ async function teile(dateien) {
   }
   sage("Gespeichert. Du findest die Datei in „Dateien“ unter Downloads.");
 }
+async function alsPng(s) {
+  const i = new Image(), url = URL.createObjectURL(new Blob([s.daten], { type: "image/webp" }));
+  i.src = url; await i.decode();
+  const c = document.createElement("canvas"); c.width = i.naturalWidth; c.height = i.naturalHeight;
+  c.getContext("2d").drawImage(i, 0, 0); URL.revokeObjectURL(url);
+  return new Promise((ok, nein) => c.toBlob((b) => b ? ok(b) : nein(new Error("PNG")), "image/png"));
+}
+$("kopieren").onclick = async () => {
+  const l = auswahl();
+  if (l.length !== 1) { sage("Zum Kopieren bitte genau einen Sticker auswählen."); return; }
+  if (l[0].bewegt) { sage("Bewegte Sticker nimmt WhatsApp nur über eine Sticker-App an. Nutze dafür „Paket an Sticker-App senden“."); return; }
+  try {                                                      // Safari verlangt das Bild als Versprechen, direkt beim Tippen
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": alsPng(l[0]) })]);
+    $("kopiert").hidden = false;
+  } catch { sage("Kopieren hat nicht geklappt. Tippe stattdessen auf „Einzeln teilen“."); }
+};
 $("paket").onclick = () => {
   const l = auswahl();
   if (l.length > 30) { sage("Höchstens 30 Sticker in einem Paket."); return; }
