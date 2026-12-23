@@ -192,7 +192,10 @@ function zeigeSammlung() {
   knoepfe();
 }
 const auswahl = () => sticker.filter((s) => gewaehlt.has(s.id));
-function knoepfe() { for (const id of ["kopieren", "paket", "einzeln", "loeschen"]) $(id).disabled = !gewaehlt.size; $("kopiert").hidden = true; }
+function knoepfe() { for (const id of ["kopieren", "paket", "einzeln", "loeschen"]) $(id).disabled = !gewaehlt.size; $("kopiert").hidden = true;
+  const bewegt = auswahl().some((s) => s.bewegt);             // bewegte gehen nur über die Sticker-App
+  $("kopieren").hidden = bewegt; $("paket").classList.toggle("haupt", bewegt);
+}
 
 async function teile(dateien) {
   if (navigator.canShare?.({ files: dateien })) {
@@ -215,7 +218,7 @@ async function alsPng(s) {
 $("kopieren").onclick = async () => {
   const l = auswahl();
   if (l.length !== 1) { sage("Zum Kopieren bitte genau einen Sticker auswählen."); return; }
-  if (l[0].bewegt) { sage("Bewegte Sticker nimmt WhatsApp nur über eine Sticker-App an. Nutze dafür „Paket an Sticker-App senden“."); return; }
+  if (l[0].bewegt) { sage("Bewegte Sticker nimmt WhatsApp nur über eine Sticker-App an. Nutze dafür „In Sticker-App öffnen“."); return; }
   try {                                                      // Safari verlangt das Bild als Versprechen, direkt beim Tippen
     await navigator.clipboard.write([new ClipboardItem({ "image/png": alsPng(l[0]) })]);
     $("kopiert").hidden = false;
