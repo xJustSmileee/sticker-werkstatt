@@ -107,9 +107,20 @@ async function einbetten(i, f) {
   return e;
 }
 
+/** Lose Fetzen weglassen (Flügelteile der Nachbarfigur): Es bleibt, was einen Anker enthält oder fast daran grenzt. */
+function ohneFetzen(x, anker) {
+  const l = [], m = new Uint8Array(R * R);
+  teile(R, R, (p) => x.m[p] > 0, (t) => l.push(Int32Array.from(t)));
+  const rest = l.filter((t) => { if (!t.some(anker)) return true; for (const p of t) m[p] = 255; return false; });
+  if (rest.length === l.length) return x;
+  const nah = max2d(m, R, R, 3);
+  for (const t of rest) if (t.some((p) => nah[p])) for (const p of t) m[p] = 255;
+  return { ...x, m, z: x.z.map((v, p) => x.m[p] && !m[p] ? -2 : v) };
+}
+
 /** dazu, weg: Punkte im 256er Raster. vorher: Maske im Raster; ohne sie zählt die Sicherheit des Modells. */
-async function teilFinden(i, f, dazu, weg, vorher, kleinstes) {
-  const e = await einbetten(i, f), s = await lade("prompt_encoder_mask_decoder_quantized", "Auswahl-Modell", true), alle = [...dazu, ...weg], n = alle.length;
+async function teilFinden(i, f, dazu, weg, vorher, kleinstes, schon, ganz) {
+  const e = await einbetten(i, f), s = await lade("wischen_u8", "Auswahl-Modell"), alle = [...dazu, ...weg], n = alle.length;
   const ein = { input_points: new ort.Tensor("float32", Float32Array.from(alle.flatMap(([x, y]) => [(x + 0.5) * 4, (y + 0.5) * 4])), [1, 1, n, 2]),
     input_labels: new ort.Tensor("int64", BigInt64Array.from(alle, (_, j) => j < dazu.length ? 1n : 0n), [1, 1, n]),
     input_boxes: new ort.Tensor("float32", new Float32Array(0), [1, 0, 4]) };
@@ -118,10 +129,22 @@ async function teilFinden(i, f, dazu, weg, vorher, kleinstes) {
   const l = [0, 1, 2].map((k) => { const z = weich(aus.pred_masks.data.subarray(k * R * R, (k + 1) * R * R), R, R, 1.2); return { z, m: Uint8Array.from(z, (v) => v > 0 ? 255 : 0), iou: iou[k] }; });
   if (vorher) {
     for (const x of l) x.gleich = gleichheit(x.m, vorher);
-    return l.reduce((a, x) => x.gleich > a.gleich ? x : a);
+    let b = l.reduce((a, x) => x.gleich > a.gleich ? x : a);
+    // Ganze Figur gewischt: auch weiter die ganze Figur nehmen. Sonst gehen Flügel verloren, die im Bild davor nur halb erkannt waren.
+    if (ganz && l[2].gleich > Math.max(0.5, b.gleich - 0.25)) b = l[2];
+    return ohneFetzen(b, (p) => vorher[p] > 0);
   }
   const best = Math.max(...l.map((x) => x.iou)), da = l.filter((x) => x.m.some(Boolean));
   if (!da.length) return null;
+  const gewischt = new Set(dazu.map(([X, Y]) => Math.min(R - 1, Y | 0) * R + Math.min(R - 1, X | 0)));
+  if (!kleinstes) {                                          // Ausgabe 2 ist auf „ganze Figur samt Flügeln“ trainiert
+    const deckt = (x) => dazu.filter(([X, Y]) => x.m[Math.min(R - 1, Y | 0) * R + Math.min(R - 1, X | 0)]).length / dazu.length;
+    const neu = (x) => { let a = 0, g = 0; for (let p = 0; p < x.m.length; p++) if (x.m[p]) { g++; if (!schon?.[p]) a++; } return g ? a / g : 0; };
+    if (l[2].iou > best * 0.7 && deckt(l[2]) >= 0.6 && (!schon || neu(l[2]) > 0.04)) return { ...ohneFetzen(l[2], (p) => gewischt.has(p)), ganz: true };
+    // Nachbessern: Die Figur ist schon da, gewischt wurde über ein fehlendes Stück.
+    const teil = da.filter((x) => deckt(x) >= 0.6);
+    if (teil.length) return teil.reduce((a, x) => x.iou > a.iou ? x : a);
+  }
   if (kleinstes) { const groesse = (x) => x.m.reduce((a, v) => a + (v ? 1 : 0), 0); return da.filter((x) => x.iou > best * 0.6).reduce((a, x) => groesse(x) < groesse(a) ? x : a, da.reduce((a, x) => x.iou > a.iou ? x : a)); }
   return da.reduce((a, x) => x.iou > a.iou ? x : a);
 }
@@ -164,8 +187,8 @@ async function verfolgen(liste, i, kleinVorher) {
     if (!p.length) { t.raster = v; t.maske = new Uint8Array(W * H); continue; }   // aus dem Bild gelaufen
     const nah = liste.filter((o) => o.dazu === t.dazu && String(o.fenster) === String(t.fenster));
     const q = aussenpunkte(v, R, R).filter(([x, y]) => !nah.some((o) => o.vorn[y * R + x]));
-    const l = [await teilFinden(i, t.fenster, p, q, v)];
-    if (l[0].gleich < 0.9) { l.push(await teilFinden(i, t.fenster, p, [], v)); l.push(await teilFinden(i, t.fenster, innenpunkte(v, R, R, 8), q, v)); }
+    const suche = (dazu, weg) => teilFinden(i, t.fenster, dazu, weg, v, false, null, t.ganz), l = [await suche(p, q)];
+    if (l[0].gleich < 0.9) { l.push(await suche(p, [])); l.push(await suche(innenpunkte(v, R, R, 8), q)); }
     const best = l.reduce((a, x) => x.gleich > a.gleich ? x : a), z = best.gleich > 0.5 ? best : null;
     t.raster = z ? z.m : v;
     t.maske = z ? alsMaske(z.z, t.fenster) : alsMaske(Float32Array.from(v, (x) => x ? 2 : -2), t.fenster);
@@ -213,8 +236,9 @@ const befehle = {
     const p = spur.map(([x, y]) => [Math.min(W - 1, Math.max(0, x * W)), Math.min(H - 1, Math.max(0, y * H))]), xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
     const f = fensterFuer([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
     const punkte = p.map(([x, y]) => [Math.min(R - 1, (x - f[0]) * R / f[2]), Math.min(R - 1, (y - f[1]) * R / f[3])]);
-    const z = await teilFinden(0, f, punkte, [], null, !dazu);
-    if (z) teileListe.push({ dazu, fenster: f, punkte, raster: z.m, maske: alsMaske(z.z, f) });
+    const schon = dazu && teileListe.length ? alsRaster(zusammen(teileListe), f) : null;
+    const z = await teilFinden(0, f, punkte, [], null, !dazu, schon);
+    if (z) teileListe.push({ dazu, ganz: z.ganz, fenster: f, punkte, raster: z.m, maske: alsMaske(z.z, f) });
     else postMessage({ art: "fehler", meldung: "Da habe ich nichts erkannt. Wische noch einmal über die Figur." });
     zeige();
   },
@@ -231,7 +255,7 @@ const befehle = {
     const rechts = (m) => m.some((v, p) => v > 127 && p % W > W * 0.85);
     if (symbole && n > 1) for (const t of liste) {
       if (!rechts(t.maske)) continue;
-      const z = await teilFinden(0, t.fenster, t.punkte, [], t.raster);
+      const z = await teilFinden(0, t.fenster, t.punkte, [], t.raster, false, null, t.ganz);
       if (z.gleich > 0.5) { t.raster = z.m; t.maske = alsMaske(z.z, t.fenster); }
     }
     for (let i = 0; i < n; i++) {

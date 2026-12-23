@@ -26,11 +26,11 @@ function starteRechner() {
     else if (data.art === "abgebrochen") { fertigGewartet(); sage("Abgebrochen."); }
     else if (data.art === "gif") { const s = sticker.find((x) => x.id === data.id); if (s) { s.gif = data.gif; knoepfe(); } }
     else if (data.art === "fehler") { fertigGewartet(); sage(data.meldung); }
-    else if (data.art === "fertig") {
-      fertigGewartet();
+    else if (data.art === "fertig") {                        // erst speichern und zeigen, dann das Wartefenster schließen
       const neu = { id: Date.now(), daten: data.sticker, symbol: data.symbol, bewegt: data.bewegt };
       try { await lager("readwrite", (s) => s.put(neu)); } catch { sage("Der Sticker ist fertig, konnte aber nicht dauerhaft gespeichert werden. Teile ihn am besten gleich."); }
       sticker.unshift(neu); gewaehlt.clear(); gewaehlt.add(neu.id); zeigeSammlung();
+      fertigGewartet();
       $("sammlung").scrollIntoView({ behavior: "smooth" });
       sage(data.hinweis || "Dein Sticker ist fertig.");
     }

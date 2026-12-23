@@ -5,9 +5,9 @@ const APP = [...DESIGNS, "theme/funken-mond.jpg", "./", "index.html", "stil.css"
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(LAGER).then((c) => c.addAll(APP.map((p) => new Request(p, { cache: "reload" }))))); });
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (![LAGER, FEST].includes(k)) await caches.delete(k);
-  // abgelöstes Modell vom Handy räumen, die anderen bleiben
+  // abgelöste Modelle vom Handy räumen, die anderen bleiben
   const fest = await caches.open(FEST);
-  for (const r of await fest.keys()) if (r.url.includes("/ormbg_u8")) await fest.delete(r);
+  for (const r of await fest.keys()) if (/\/(ormbg_u8|prompt_encoder_mask)/.test(r.url)) await fest.delete(r);
   await self.clients.claim();
 })()));
 function mit(r) {
