@@ -92,3 +92,9 @@ body:has(dialog[open]) #app { visibility: hidden; }
 progress { width: 100%; height: 12px; accent-color: var(--accent); margin-bottom: 18px; }
 #meldung { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 16px); max-width: 528px; margin: 0 auto; padding: 14px 18px; border: 1.5px solid transparent; border-radius: 20px; background: linear-gradient(#fff8ea, #fff8ea) padding-box, var(--gold) border-box; color: #2b1230; box-shadow: 0 8px 30px #000a; z-index: 3; }
 #start .leise { text-align: center; padding: 0 28px; }
+.widmung { margin: 30px 28px 0; text-align: center; font: italic 700 20px/1.4 var(--serif); color: #ffe9b5; text-shadow: 0 1px 2px #000, 0 0 14px color-mix(in srgb, var(--accent) 80%, transparent); }
+h1 { display: flex; align-items: center; gap: 10px; }
+h1 img { border-radius: 11px; box-shadow: 0 0 0 1.5px #e2b566; }
+#sammlung { padding: 16px 14px; border: 1.5px solid transparent; border-radius: 24px; background: var(--flaeche); box-shadow: 0 6px 22px #0008; }
+#sammlung .leise { margin: 4px 0 0; }
+#sammlung details, #sammlung #kopiert { box-shadow: none; }

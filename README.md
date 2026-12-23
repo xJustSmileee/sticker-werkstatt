@@ -1,4 +1,4 @@
-# Sticker-Werkstatt
+# JustSticker
 
 Kleine Web-App, die aus Bildern und kurzen Videos Sticker macht. Alles wird auf dem Gerät berechnet, es wird nichts hochgeladen.
 
@@ -12,4 +12,4 @@ Die Lizenztexte liegen in `vendor/` (Apache 2.0 gilt auch für die Modelle).
 
 ## Designs
 
-Die Hintergründe und Symbole in `theme/` wurden mit ChatGPT erstellt. Neues Design: zwei Bilder ablegen, in `design.js` und `sw.js` eintragen.
+Die Hintergründe und Symbole in `theme/` und das Logo wurden mit ChatGPT erstellt. Neues Design: zwei Bilder ablegen, in `design.js` und `sw.js` eintragen.

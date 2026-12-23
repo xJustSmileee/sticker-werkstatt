@@ -382,6 +382,6 @@ export function zip(dateien) {
 /** Paketdatei für Sticker-Apps. WhatsApp verlangt mindestens 3 Sticker, darum werden sie notfalls wiederholt. */
 export function paket(name, symbol, sticker) {
   const alle = Array.from({ length: Math.max(3, sticker.length) }, (_, i) => sticker[i % sticker.length]);
-  return zip([["title.txt", text(name)], ["author.txt", text("Sticker-Werkstatt")], ["tray.png", symbol],
+  return zip([["title.txt", text(name)], ["author.txt", text("JustSticker")], ["tray.png", symbol],
     ...alle.map((s, i) => [`${String(i + 1).padStart(2, "0")}.webp`, s])]);
 }
