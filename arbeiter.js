@@ -45,7 +45,7 @@ function leinwand(d, w, h) {
 
 // ------------------------------------------------------------------ automatisch finden
 async function findeSelbst(i) {
-  const s = await lade("ormbg_u8", "Ausschneide-Modell");
+  const s = await lade("figuren_u8", "Ausschneide-Modell");
   const c = new OffscreenCanvas(GROSS, GROSS), g = c.getContext("2d", { willReadFrequently: true });
   g.drawImage(leinwand(bilder[i], W, H), 0, 0, GROSS, GROSS);
   const d = g.getImageData(0, 0, GROSS, GROSS).data, N = GROSS * GROSS, x = new Float32Array(3 * N);
@@ -83,7 +83,7 @@ function fensterFuer([x0, y0, x1, y1]) {
   return passt(f) ? f : [0, 0, W, H];
 }
 
-const freigeben = async () => { const s = sitzung.ormbg_u8; sitzung.ormbg_u8 = null; await s?.release(); };   // das Handy hat wenig Speicher
+const freigeben = async () => { const s = sitzung.figuren_u8; sitzung.figuren_u8 = null; await s?.release(); };   // das Handy hat wenig Speicher
 
 /** Kleine Fassung des Fensters für die Bewegungsmessung. */
 function kleinbild(i, [ox, oy, bw, bh]) {
